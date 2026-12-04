@@ -101,7 +101,9 @@ model Question {
   category          String           // TWK, TIU, TKP
   subTopic          String?
   prompt            String
-  optionsJson       String           // JSON: [{ label: "A", text: "...", score: 5 }, ...]
+  visualSvg         String?          // Inline SVG untuk soal TIU Figural / diagram
+  imageUrl          String?          // Path gambar opsional (misal /figural/...)
+  optionsJson       String           // JSON: [{ label: "A", text: "...", score: 5, visualSvg?, imageUrl? }, ...]
   correctOption     String           // "A" | "B" | "C" | "D" | "E"
   fastExplanation   String           // Cara pengerjaan cepat & efektif
   userAnswer        String?

@@ -26,6 +26,9 @@ Aturan ini berlaku permanen untuk setiap sesi di workspace `c:\Project Je\CPNS`.
   - `TWK` & `TIU`: 1 opsi benar = `score: 5`, 4 opsi lain = `score: 0`.
   - `TKP`: 5 opsi wajib memiliki skor unik `1, 2, 3, 4, 5`; `correctOption` adalah opsi dengan skor `5`.
 - **Pembahasan (`fastExplanation`)**: Wajib dibuat bersamaan dengan soalnya, fokus pada alasan kunci jawaban dan **cara pengerjaan paling cepat & efektif**.
+- **Visual TIU Figural (SVG / Gambar)**:
+  - Untuk soal TIU Figural (deret gambar, rotasi, pencerminan, analogi/ketidaksamaan bentuk) atau diagram, gunakan field `visualSvg` (SVG geometris presisi) atau `imageUrl` (gambar di `public/figural/`) pada soal maupun pada masing-masing opsi `A–E` (`options[].visualSvg` / `options[].imageUrl`).
+  - Di dalam materi pembelajaran Markdown, gunakan blok kode ```` ```svg ... ``` ```` agar diagram/ilustrasi figural otomatis ter-render sebagai gambar vektor yang rapi.
 
 ## 3. Memori Topik & Kurikulum Multi-Minggu (Anti Duplikat — Wajib Diikuti)
 - **Kanban mendukung multi-minggu** (default **Minggu 1 s/d Minggu 6**, dan bisa ditambah ke Minggu 7+ kapan saja).

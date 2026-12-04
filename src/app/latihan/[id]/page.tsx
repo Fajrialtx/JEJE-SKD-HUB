@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { QuestionOption } from "@/lib/constants";
+import { QuestionVisual } from "@/components/QuestionVisual";
 
 interface PracticeQuestion {
   id: string;
@@ -18,6 +19,8 @@ interface PracticeQuestion {
   category: string;
   subTopic: string | null;
   prompt: string;
+  visualSvg?: string | null;
+  imageUrl?: string | null;
   options: QuestionOption[];
   userAnswer: string | null;
   correctOption?: string;
@@ -221,48 +224,97 @@ export default function PracticeSessionPage({
                 {q.prompt}
               </p>
 
-              <div className="mt-4 space-y-2">
-                {q.options.map((opt) => {
-                  const selected = userAns === opt.label;
-                  const isBest = isCompleted && opt.label === q.correctOption;
+              <QuestionVisual
+                visualSvg={q.visualSvg}
+                imageUrl={q.imageUrl}
+                variant="prompt"
+                alt={`Gambar soal nomor ${q.orderNumber}`}
+              />
 
-                  let cls = "border-slate-200 bg-white hover:border-indigo-300";
-                  if (!isCompleted && selected) {
-                    cls = "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600";
-                  } else if (isCompleted) {
-                    if (isBest) {
-                      cls = "border-emerald-500 bg-emerald-50";
-                    } else if (selected && !isBest) {
-                      cls = "border-rose-400 bg-rose-50";
-                    } else {
-                      cls = "border-slate-200 bg-slate-50/50";
+              {(() => {
+                const hasVisualOptions = q.options.some((o) => o.visualSvg || o.imageUrl);
+                return (
+                  <div
+                    className={
+                      hasVisualOptions
+                        ? "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5"
+                        : "mt-4 space-y-2"
                     }
-                  }
+                  >
+                    {q.options.map((opt) => {
+                      const selected = userAns === opt.label;
+                      const isBest = isCompleted && opt.label === q.correctOption;
 
-                  return (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      disabled={isCompleted}
-                      onClick={() => selectAnswer(q.id, opt.label)}
-                      className={`flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left text-sm transition ${cls}`}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-700">
-                          {opt.label}
-                        </span>
-                        <span className="text-slate-800">{opt.text}</span>
-                      </div>
+                      let cls = "border-slate-200 bg-white hover:border-indigo-300";
+                      if (!isCompleted && selected) {
+                        cls = "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600";
+                      } else if (isCompleted) {
+                        if (isBest) {
+                          cls = "border-emerald-500 bg-emerald-50";
+                        } else if (selected && !isBest) {
+                          cls = "border-rose-400 bg-rose-50";
+                        } else {
+                          cls = "border-slate-200 bg-slate-50/50";
+                        }
+                      }
 
-                      {isCompleted && q.category === "TKP" && (
-                        <span className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs">
-                          Poin {opt.score}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          disabled={isCompleted}
+                          onClick={() => selectAnswer(q.id, opt.label)}
+                          className={`flex w-full ${
+                            hasVisualOptions
+                              ? "flex-col items-stretch gap-1.5"
+                              : "items-start justify-between gap-3"
+                          } rounded-xl border p-3 text-left text-sm transition ${cls}`}
+                        >
+                          <div
+                            className={`flex ${
+                              hasVisualOptions ? "items-center justify-between" : "items-start gap-2.5"
+                            }`}
+                          >
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                              {opt.label}
+                            </span>
+                            {!hasVisualOptions && (
+                              <span className="text-slate-800">{opt.text}</span>
+                            )}
+                            {hasVisualOptions && isCompleted && q.category === "TKP" && (
+                              <span className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs">
+                                Poin {opt.score}
+                              </span>
+                            )}
+                          </div>
+
+                          {hasVisualOptions && (
+                            <>
+                              <QuestionVisual
+                                visualSvg={opt.visualSvg}
+                                imageUrl={opt.imageUrl}
+                                variant="option"
+                                alt={`Opsi ${opt.label}`}
+                              />
+                              {opt.text && opt.text !== `Opsi ${opt.label}` && (
+                                <span className="text-center text-xs text-slate-700">
+                                  {opt.text}
+                                </span>
+                              )}
+                            </>
+                          )}
+
+                          {!hasVisualOptions && isCompleted && q.category === "TKP" && (
+                            <span className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs">
+                              Poin {opt.score}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
 
               {/* Fast Explanation Box (shown after submit) */}
               {isCompleted && q.fastExplanation && (

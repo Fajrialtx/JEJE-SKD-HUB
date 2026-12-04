@@ -22,6 +22,7 @@ import {
   SKD_CONFIG,
   type QuestionOption,
 } from "@/lib/constants";
+import { QuestionVisual } from "@/components/QuestionVisual";
 
 interface ExamQuestion {
   id: string;
@@ -29,6 +30,8 @@ interface ExamQuestion {
   category: string;
   subTopic: string | null;
   prompt: string;
+  visualSvg?: string | null;
+  imageUrl?: string | null;
   options: QuestionOption[];
   userAnswer: string | null;
   isDoubtful: boolean;
@@ -466,33 +469,72 @@ export default function ExamCatRunnerPage({
                   {q.prompt}
                 </p>
 
-                <div className="mt-3 space-y-1.5">
-                  {q.options.map((opt) => {
-                    const isUser = q.userAnswer === opt.label;
-                    const isBest = opt.label === q.correctOption;
+                <QuestionVisual
+                  visualSvg={q.visualSvg}
+                  imageUrl={q.imageUrl}
+                  variant="prompt"
+                  alt={`Gambar soal nomor ${q.orderNumber}`}
+                />
 
-                    let cls = "border-slate-200 bg-slate-50/50";
-                    if (isBest) cls = "border-emerald-500 bg-emerald-50";
-                    else if (isUser && !isBest) cls = "border-rose-400 bg-rose-50";
+                {(() => {
+                  const hasVisualOpts = q.options.some((o) => o.visualSvg || o.imageUrl);
+                  return (
+                    <div
+                      className={
+                        hasVisualOpts
+                          ? "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5"
+                          : "mt-3 space-y-1.5"
+                      }
+                    >
+                      {q.options.map((opt) => {
+                        const isUser = q.userAnswer === opt.label;
+                        const isBest = opt.label === q.correctOption;
 
-                    return (
-                      <div
-                        key={opt.label}
-                        className={`flex items-start justify-between gap-2 rounded-xl border p-2.5 text-xs sm:text-sm ${cls}`}
-                      >
-                        <div className="flex items-start gap-2">
-                          <span className="font-bold text-slate-700">{opt.label}.</span>
-                          <span className="text-slate-800">{opt.text}</span>
-                        </div>
-                        {q.category === "TKP" && (
-                          <span className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-700">
-                            Poin {opt.score}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                        let cls = "border-slate-200 bg-slate-50/50";
+                        if (isBest) cls = "border-emerald-500 bg-emerald-50";
+                        else if (isUser && !isBest) cls = "border-rose-400 bg-rose-50";
+
+                        return (
+                          <div
+                            key={opt.label}
+                            className={`flex ${
+                              hasVisualOpts
+                                ? "flex-col gap-1.5"
+                                : "items-start justify-between gap-2"
+                            } rounded-xl border p-2.5 text-xs sm:text-sm ${cls}`}
+                          >
+                            <div className="flex items-start gap-2">
+                              <span className="font-bold text-slate-700">{opt.label}.</span>
+                              {!hasVisualOpts && (
+                                <span className="text-slate-800">{opt.text}</span>
+                              )}
+                            </div>
+                            {hasVisualOpts && (
+                              <>
+                                <QuestionVisual
+                                  visualSvg={opt.visualSvg}
+                                  imageUrl={opt.imageUrl}
+                                  variant="option"
+                                  alt={`Opsi ${opt.label}`}
+                                />
+                                {opt.text && opt.text !== `Opsi ${opt.label}` && (
+                                  <span className="text-center text-xs text-slate-700">
+                                    {opt.text}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                            {q.category === "TKP" && (
+                              <span className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-700">
+                                Poin {opt.score}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
 
                 {q.fastExplanation && (
                   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
@@ -597,34 +639,70 @@ export default function ExamCatRunnerPage({
             {currentQ.prompt}
           </p>
 
-          <div className="mt-6 space-y-2.5">
-            {currentQ.options.map((opt) => {
-              const selected = answers[currentQ.id] === opt.label;
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() => handleSelectOption(currentQ.id, opt.label)}
-                  className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition ${
-                    selected
-                      ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
-                      : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
-                      selected
-                        ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-slate-300 bg-white text-slate-700"
-                    }`}
-                  >
-                    {opt.label}
-                  </span>
-                  <span className="text-slate-800">{opt.text}</span>
-                </button>
-              );
-            })}
-          </div>
+          <QuestionVisual
+            visualSvg={currentQ.visualSvg}
+            imageUrl={currentQ.imageUrl}
+            variant="prompt"
+            alt={`Gambar soal nomor ${currentQ.orderNumber}`}
+          />
+
+          {(() => {
+            const hasVisualOpts = currentQ.options.some((o) => o.visualSvg || o.imageUrl);
+            return (
+              <div
+                className={
+                  hasVisualOpts
+                    ? "mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5"
+                    : "mt-6 space-y-2.5"
+                }
+              >
+                {currentQ.options.map((opt) => {
+                  const selected = answers[currentQ.id] === opt.label;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => handleSelectOption(currentQ.id, opt.label)}
+                      className={`flex w-full ${
+                        hasVisualOpts ? "flex-col items-stretch gap-2" : "items-start gap-3"
+                      } rounded-xl border p-3.5 text-left text-sm transition ${
+                        selected
+                          ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
+                          : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
+                          selected
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : "border-slate-300 bg-white text-slate-700"
+                        }`}
+                      >
+                        {opt.label}
+                      </span>
+                      {hasVisualOpts ? (
+                        <>
+                          <QuestionVisual
+                            visualSvg={opt.visualSvg}
+                            imageUrl={opt.imageUrl}
+                            variant="option"
+                            alt={`Opsi ${opt.label}`}
+                          />
+                          {opt.text && opt.text !== `Opsi ${opt.label}` && (
+                            <span className="text-center text-xs text-slate-800">
+                              {opt.text}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-slate-800">{opt.text}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           {/* Navigation Footer */}
           <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4">

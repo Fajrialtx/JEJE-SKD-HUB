@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { CATEGORY_STYLES, formatDateId } from "@/lib/constants";
+import { sanitizeSvg } from "@/components/QuestionVisual";
 
 interface MaterialItem {
   id: string;
@@ -361,7 +362,28 @@ export default function DayDetailPage({
                         )}
                       </div>
                       <div className="markdown-content mt-4 text-sm text-slate-700">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            code({ className, children, ...props }) {
+                              const match = /language-(\w+)/.exec(className || "");
+                              if (match && match[1] === "svg") {
+                                const svgCode = String(children).trim();
+                                return (
+                                  <div
+                                    className="my-3 flex items-center justify-center overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 [&_svg]:max-h-64 [&_svg]:max-w-full [&_svg]:h-auto"
+                                    dangerouslySetInnerHTML={{ __html: sanitizeSvg(svgCode) }}
+                                  />
+                                );
+                              }
+                              return (
+                                <code className={className} {...props}>
+                                  {children}
+                                </code>
+                              );
+                            },
+                          }}
+                        >
                           {activeMaterial.content}
                         </ReactMarkdown>
                       </div>

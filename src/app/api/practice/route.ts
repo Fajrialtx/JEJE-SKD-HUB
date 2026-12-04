@@ -6,6 +6,8 @@ interface IncomingQuestion {
   category?: string;
   subTopic?: string;
   prompt: string;
+  visualSvg?: string | null;
+  imageUrl?: string | null;
   options: QuestionOption[];
   correctOption: string;
   fastExplanation: string;
@@ -50,6 +52,8 @@ export async function POST(req: NextRequest) {
             category: q.category || cat,
             subTopic: q.subTopic || null,
             prompt: q.prompt,
+            visualSvg: q.visualSvg || null,
+            imageUrl: q.imageUrl || null,
             optionsJson: JSON.stringify(q.options),
             correctOption: q.correctOption.toUpperCase(),
             fastExplanation: q.fastExplanation,

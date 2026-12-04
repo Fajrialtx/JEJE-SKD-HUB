@@ -15,6 +15,8 @@ export interface QuestionOption {
   label: "A" | "B" | "C" | "D" | "E";
   text: string;
   score: number;
+  visualSvg?: string | null;
+  imageUrl?: string | null;
 }
 
 export const CATEGORY_STYLES: Record<

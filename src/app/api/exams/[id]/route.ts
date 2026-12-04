@@ -30,6 +30,8 @@ export async function GET(
           category: q.category,
           subTopic: q.subTopic,
           prompt: q.prompt,
+          visualSvg: q.visualSvg,
+          imageUrl: q.imageUrl,
           options: JSON.parse(q.optionsJson) as QuestionOption[],
           userAnswer: q.userAnswer,
           isDoubtful: q.isDoubtful,
