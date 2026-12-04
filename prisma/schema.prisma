@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model DaySchedule {
+  id               Int               @id @default(autoincrement())
+  weekNumber       Int               @default(1)
+  dayOfWeek        Int               // 1=Senin ... 7=Minggu
+  dayName          String
+  category         String            // TWK, TIU, TKP, CAMPURAN, UJIAN
+  isExamDay        Boolean           @default(false)
+  title            String
+  description      String?
+  materials        Material[]
+  practiceSessions PracticeSession[]
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([weekNumber, dayOfWeek])
+}
+
+model Material {
+  id            String      @id @default(cuid())
+  dayScheduleId Int
+  daySchedule   DaySchedule @relation(fields: [dayScheduleId], references: [id], onDelete: Cascade)
+  category      String      // TWK, TIU, TKP
+  topicKey      String?     // Kunci topik unik untuk mencegah materi duplikat
+  title         String
+  summary       String?
+  content       String      // Markdown content
+  order         Int         @default(0)
+  isCompleted   Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model BankResource {
+  id            String   @id @default(cuid())
+  title         String
+  fileName      String
+  filePath      String   @unique // relative path under storage/
+  mimeType      String
+  fileSize      Int
+  resourceType  String   // BANK_SOAL | MATERI
+  category      String   // TWK | TIU | TKP | UMUM
+  extractedText String?  // Extracted text/patterns by Gemini
+  status        String   @default("PENDING") // PENDING | ANALYZED | ERROR
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model PracticeSession {
+  id             String      @id @default(cuid())
+  dayScheduleId  Int
+  daySchedule    DaySchedule @relation(fields: [dayScheduleId], references: [id], onDelete: Cascade)
+  category       String      // TWK, TIU, TKP, CAMPURAN
+  title          String
+  totalQuestions Int
+  status         String      @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  score          Int?
+  maxScore       Int?
+  startedAt      DateTime    @default(now())
+  completedAt    DateTime?
+  createdAt      DateTime    @default(now())
+  questions      Question[]
+}
+
+model ExamSession {
+  id               String     @id @default(cuid())
+  title            String
+  weekLabel        String
+  status           String     @default("READY") // GENERATING | READY | IN_PROGRESS | COMPLETED
+  durationMinutes  Int        @default(100)
+  totalQuestions   Int        @default(110)
+  twkScore         Int?
+  tiuScore         Int?
+  tkpScore         Int?
+  totalScore       Int?
+  passedTwk        Boolean?
+  passedTiu        Boolean?
+  passedTkp        Boolean?
+  passedAll        Boolean?
+  remainingSeconds Int        @default(6000)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime   @default(now())
+  questions        Question[]
+}
+
+model Question {
+  id                String           @id @default(cuid())
+  practiceSessionId String?
+  practiceSession   PracticeSession? @relation(fields: [practiceSessionId], references: [id], onDelete: Cascade)
+  examSessionId     String?
+  examSession       ExamSession?     @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+  orderNumber       Int
+  category          String           // TWK, TIU, TKP
+  subTopic          String?
+  prompt            String
+  optionsJson       String           // JSON: [{ label: "A", text: "...", score: 5 }, ...]
+  correctOption     String           // "A" | "B" | "C" | "D" | "E"
+  fastExplanation   String           // Cara pengerjaan cepat & efektif
+  userAnswer        String?
+  isDoubtful        Boolean          @default(false)
+  earnedScore       Int?
+}
