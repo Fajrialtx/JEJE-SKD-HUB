@@ -371,7 +371,7 @@ export default function DayDetailPage({
                                 const svgCode = String(children).trim();
                                 return (
                                   <div
-                                    className="my-3 flex items-center justify-center overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 [&_svg]:max-h-64 [&_svg]:max-w-full [&_svg]:h-auto"
+                                    className="figural-canvas my-3 flex items-center justify-center overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 [&_svg]:max-h-64 [&_svg]:max-w-full [&_svg]:h-auto"
                                     dangerouslySetInnerHTML={{ __html: sanitizeSvg(svgCode) }}
                                   />
                                 );

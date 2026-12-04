@@ -28,8 +28,8 @@ export function QuestionVisual({
     <div
       className={
         isOption
-          ? "mt-1.5 flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2"
-          : "mt-3 flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+          ? "figural-canvas mt-1.5 flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2"
+          : "figural-canvas mt-3 flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-4"
       }
     >
       {visualSvg && (
