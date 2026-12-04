@@ -13,10 +13,11 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('jeje-skd-theme');
+    document.documentElement.classList.remove('dark', 'pastel');
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    } else if (saved === 'pastel') {
+      document.documentElement.classList.add('pastel');
     }
   } catch (e) {}
 })();

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = "light" | "dark" | "pastel";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -18,15 +18,23 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 const STORAGE_KEY = "jeje-skd-theme";
 
+function applyThemeClass(mode: ThemeMode) {
+  const root = document.documentElement;
+  root.classList.remove("dark", "pastel");
+  if (mode === "dark") root.classList.add("dark");
+  if (mode === "pastel") root.classList.add("pastel");
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("light");
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-      const initial: ThemeMode = saved === "dark" ? "dark" : "light";
+      const initial: ThemeMode =
+        saved === "dark" || saved === "pastel" ? saved : "light";
       setThemeState(initial);
-      document.documentElement.classList.toggle("dark", initial === "dark");
+      applyThemeClass(initial);
     } catch {
       // ignore storage errors
     }
@@ -34,7 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   function setTheme(mode: ThemeMode) {
     setThemeState(mode);
-    document.documentElement.classList.toggle("dark", mode === "dark");
+    applyThemeClass(mode);
     try {
       localStorage.setItem(STORAGE_KEY, mode);
     } catch {
@@ -43,7 +51,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   function toggleTheme() {
-    setTheme(theme === "dark" ? "light" : "dark");
+    const next: ThemeMode =
+      theme === "light" ? "dark" : theme === "dark" ? "pastel" : "light";
+    setTheme(next);
   }
 
   return (

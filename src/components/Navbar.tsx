@@ -12,6 +12,7 @@ import {
   Settings,
   Sun,
   Moon,
+  Sparkles,
   X,
   Check,
 } from "lucide-react";
@@ -110,7 +111,7 @@ export function Navbar() {
           onClick={() => setShowSettings(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -135,7 +136,7 @@ export function Navbar() {
                 Pilih mode tampilan yang paling nyaman untuk mata saat belajar dan simulasi CAT.
               </p>
 
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <button
                   type="button"
                   onClick={() => setTheme("light")}
@@ -183,6 +184,31 @@ export function Navbar() {
                   <div>
                     <div className="text-sm font-bold text-slate-900">Mode Gelap</div>
                     <div className="text-[11px] text-slate-500">Nyaman di malam hari</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTheme("pastel")}
+                  className={`flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition ${
+                    theme === "pastel"
+                      ? "border-pink-500 bg-pink-50/80 ring-1 ring-pink-500"
+                      : "border-slate-200 bg-white hover:border-pink-300"
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-pink-400 via-fuchsia-400 to-purple-400 text-white">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    {theme === "pastel" && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-500 text-white">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900">Pastel Blossom</div>
+                    <div className="text-[11px] text-slate-500">Colorful &amp; feminin</div>
                   </div>
                 </button>
               </div>
